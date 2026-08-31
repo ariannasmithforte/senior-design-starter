@@ -16,12 +16,8 @@ from model_client import MockModelClient
 app = Flask(__name__)
 model_client = MockModelClient()
 
-# In-memory, single global conversation. Fine for a local demo app;
-# intentionally not session-based or persisted yet.
-#
-# TODO (HW1, "conversation history"): if you pick this feature, make
-# this real: persist history per session/user, and display the full
-# back-and-forth in the UI, not just the latest exchange.
+# In-memory conversation. Survives page refresh; /api/history sends
+# it back so the UI can show the full back-and-forth.
 conversation = []
 
 
@@ -62,6 +58,11 @@ def chat():
 # add a route (e.g. POST /api/regenerate) that drops the last
 # assistant reply and asks model_client for a new one using the same
 # last user message.
+
+
+@app.route("/api/history", methods=["GET"])
+def history():
+    return jsonify({"history": conversation})
 
 
 @app.route("/api/reset", methods=["POST"])

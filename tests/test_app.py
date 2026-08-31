@@ -46,3 +46,17 @@ def test_reset_clears_conversation(client):
     assert len(conversation) > 0
     client.post("/api/reset")
     assert len(conversation) == 0
+
+
+def test_history_returns_full_conversation(client):
+    client.post("/api/chat", json={"message": "first"})
+    client.post("/api/chat", json={"message": "second"})
+    data = client.get("/api/history").get_json()
+    assert [m["role"] for m in data["history"]] == [
+        "user",
+        "assistant",
+        "user",
+        "assistant",
+    ]
+    assert data["history"][0]["content"] == "first"
+    assert data["history"][2]["content"] == "second"
