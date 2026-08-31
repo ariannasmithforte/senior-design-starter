@@ -10,6 +10,14 @@ function appendMessage(role, text) {
   log.scrollTop = log.scrollHeight;
 }
 
+fetch("/api/history")
+  .then((res) => res.json())
+  .then((data) => {
+    for (const msg of data.history) {
+      appendMessage(msg.role, msg.content);
+    }
+  });
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const message = input.value.trim();
